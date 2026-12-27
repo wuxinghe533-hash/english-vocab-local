@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>英语单词背诵</title>
+<style>
+  :root{
+    --bg:#f2f2f7; --card:rgba(255,255,255,.82); --card-solid:#fff;
+    --ink:#1d1d1f; --sub:#6e6e73; --line:rgba(60,60,67,.14);
+    --blue:#0071e3; --blue-soft:rgba(0,113,227,.12);
+    --green:#248a3d; --green-soft:rgba(36,138,61,.13);
+    --red:#d70015; --red-soft:rgba(215,0,21,.10);
+    --orange:#b25000; --orange-soft:rgba(255,149,0,.16);
+    --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.20);
+    --shadow:0 10px 34px rgba(0,0,0,.07);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000; --card:rgba(28,28,30,.82); --card-solid:#1c1c1e;
+      --ink:#f5f5f7; --sub:#98989f; --line:rgba(84,84,88,.4);
+      --blue:#2997ff; --blue-soft:rgba(41,151,255,.16);
+      --green:#30d158; --green-soft:rgba(48,209,88,.16);
+      --red:#ff453a; --red-soft:rgba(255,69,58,.16);
+      --orange:#ff9f0a; --orange-soft:rgba(255,159,10,.18);
+      --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.36);
+      --shadow:0 10px 34px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.55;padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none;min-height:44px}
+  button:active{transform:scale(.98)}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 10px}
+  .view{display:none;animation:in .45s cubic-bezier(.22,1.2,.36,1)}
+  .view.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.view{animation:none}html{scroll-behavior:auto}}
+  h1{font-size:clamp(30px,6vw,42px);letter-spacing:-.02em;margin:6px 0 4px;font-weight:750}
+  .lede{color:var(--sub);margin:0 0 20px;font-size:16px}
+  h2{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
+  h3{font-size:16px;margin:18px 0 6px}
+  p{margin:6px 0}
+  .card{
+    background:var(--card);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+    border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px;margin:0 0 16px;
+  }
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:30px;letter-spacing:-.02em}
+  .stat span{color:var(--sub);font-size:13px}
+  label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:600}
+  input[type=text],input[type=password],input[type=url],textarea{
+    width:100%;border:1px solid var(--line);background:var(--fill);border-radius:13px;
+    padding:12px 14px;min-height:48px;outline:none;transition:border-color .2s,background .2s;
+  }
+  textarea{min-height:128px;resize:vertical;line-height:1.7}
+  input:focus,textarea:focus{border-color:var(--blue);background:var(--card-solid)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row>*{flex:1}
+  .row .shrink{flex:0 0 auto}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    background:var(--blue);color:#fff;font-weight:650;border-radius:980px;
+    padding:11px 22px;min-height:48px;font-size:16px;white-space:nowrap;transition:filter .2s,transform .15s;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:var(--fill);color:var(--blue)}
+  .btn.plain{background:transparent;color:var(--blue);padding:11px 10px}
+  .btn.danger{background:var(--red-soft);color:var(--red)}
+  .btn.small{min-height:40px;padding:8px 16px;font-size:14px}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .hint{color:var(--sub);font-size:13.5px}
+  .msg{display:none;border-radius:13px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+  .msg.ok{display:block;background:var(--green-soft);color:var(--green)}
+  .msg.err{display:block;background:var(--red-soft);color:var(--red)}
+  .msg.info{display:block;background:var(--blue-soft);color:var(--blue)}
+  /* word list */
+  .words{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:640px){.words{grid-template-columns:1fr 1fr}}
+  .word{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+    display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);
+  }
+  .word .main{flex:1;min-width:0}
+  .word .en{font-size:19px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .word .zh{color:var(--sub);font-size:14.5px;overflow-wrap:anywhere}
+  .badge{display:inline-block;font-size:12px;font-weight:650;border-radius:980px;padding:2px 9px;margin-left:7px;vertical-align:2px}
+  .badge.wrong{background:var(--red-soft);color:var(--red)}
+  .badge.master{background:var(--green-soft);color:var(--green)}
+  .iconbtn{width:42px;height:42px;min-height:42px;border-radius:50%;background:var(--fill);color:var(--sub);font-size:16px;flex:0 0 auto}
+  .iconbtn:hover{color:var(--blue)}
+  .empty{text-align:center;color:var(--sub);padding:38px 18px}
+  .empty .big{font-size:40px;display:block;margin-bottom:8px}
+  /* practice */
+  .modes{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.modes{grid-template-columns:repeat(3,1fr)}}
+  .mode{
+    text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);min-height:132px;transition:transform .25s cubic-bezier(.22,1.2,.36,1),border-color .2s;
+  }
+  .mode:hover{transform:translateY(-3px);border-color:var(--blue)}
+  .mode .ico{font-size:28px;display:block;margin-bottom:8px}
+  .mode b{font-size:18px;display:block}
+  .mode span{color:var(--sub);font-size:14px}
+  .progress{height:8px;background:var(--fill);border-radius:99px;overflow:hidden;margin:14px 0 6px}
+  .progress i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+  .qmeta{display:flex;justify-content:space-between;color:var(--sub);font-size:14px}
+  .prompt{text-align:center;padding:14px 0 6px}
+  .prompt .kind{color:var(--sub);font-size:14px}
+  .prompt .big{font-size:clamp(30px,7vw,44px);font-weight:750;letter-spacing:-.02em;margin:6px 0;overflow-wrap:anywhere}
+  .slots{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:20px 0 8px;min-height:52px}
+  .slotgroup{display:flex;gap:5px}
+  .slot{
+    width:40px;height:50px;border-radius:11px;background:var(--fill);border:1.5px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;
+  }
+  .slot.filled{border-style:solid;border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+  @media(max-width:420px){.slot{width:33px;height:44px;font-size:19px}}
+  .tiles{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:16px 0}
+  .tile{
+    width:48px;height:54px;min-height:54px;border-radius:13px;background:var(--card-solid);
+    border:1px solid var(--line);box-shadow:0 3px 10px rgba(0,0,0,.08);
+    font-size:23px;font-weight:700;transition:transform .15s,opacity .15s;
+  }
+  .tile:hover{transform:translateY(-2px)}
+  .tile.used{opacity:.22;pointer-events:none;transform:scale(.92)}
+  .options{display:grid;gap:11px;margin:18px 0 6px}
+  .option{
+    text-align:left;background:var(--fill);border:1.5px solid transparent;border-radius:15px;
+    padding:15px 18px;font-size:17px;min-height:56px;transition:border-color .2s,background .2s;
+  }
+  .option:hover{border-color:var(--blue)}
+  .option.right{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:700}
+  .option.wrongpick{background:var(--red-soft);border-color:var(--red);color:var(--red);font-weight:700}
+  .option[disabled]{pointer-events:none}
+  .feedback{display:none;border-radius:15px;padding:15px 17px;margin:16px 0 4px;font-size:16px}
+  .feedback.ok{display:block;background:var(--green-soft)}
+  .feedback.bad{display:block;background:var(--red-soft)}
+  .feedback b{font-size:18px}
+  .center{text-align:center}
+  .dictinput{font-size:22px;text-align:center;font-weight:650;letter-spacing:.01em}
+  /* tab bar */
+  nav.tabs{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:50;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;gap:2px;padding:7px;border-radius:980px;max-width:calc(100vw - 20px);
+    background:var(--card);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);
+    border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.16);
+  }
+  nav.tabs button{
+    border-radius:980px;padding:7px 15px;min-height:52px;color:var(--sub);
+    display:flex;flex-direction:column;align-items:center;gap:0;font-size:11.5px;font-weight:600;line-height:1.25;white-space:nowrap;
+    transition:background .25s,color .25s;
+  }
+  nav.tabs button .ico{font-size:20px;line-height:1.2}
+  nav.tabs button.on{background:var(--blue);color:#fff}
+  @media(max-width:430px){nav.tabs button{padding:7px 10px}}
+  /* toggle */
+  .switchrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0}
+  .switch{position:relative;width:54px;height:32px;flex:0 0 auto}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .switch i{position:absolute;inset:0;background:var(--fill2);border-radius:99px;transition:background .25s}
+  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.22,1.2,.36,1)}
+  .switch input:checked + i{background:var(--green)}
+  .switch input:checked + i::after{transform:translateX(22px)}
+  pre{
+    background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--fill);padding:1px 6px;border-radius:6px}
+  ol,ul{padding-left:22px;margin:8px 0}
+  li{margin:5px 0}
+  .toast{
+    position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--ink);color:var(--bg);z-index:80;
+    padding:12px 20px;border-radius:980px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;
+    transition:opacity .3s,transform .35s cubic-bezier(.22,1.2,.36,1);max-width:calc(100vw - 36px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal{
+    position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;
+    background:rgba(0,0,0,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .modal.on{display:flex}
+  .modal .box{background:var(--card-solid);border-radius:24px;padding:24px;max-width:440px;width:100%;box-shadow:var(--shadow);animation:in .4s cubic-bezier(.22,1.2,.36,1)}
+  .seg{display:flex;background:var(--fill);border-radius:980px;padding:4px;gap:4px;margin-bottom:16px}
+  .seg button{flex:1;border-radius:980px;min-height:42px;font-weight:650;color:var(--sub)}
+  .seg button.on{background:var(--card-solid);color:var(--ink);box-shadow:0 2px 9px rgba(0,0,0,.12)}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ============ 词库 / 录入 ============ -->
+  <section class="view on" id="view-words">
+    <h1>词库</h1>
+    <p class="lede">录入你自己的单词，数据只存在这台设备的浏览器里。</p>
+    <div class="stats">
+      <div class="stat"><b id="st-total">0</b><span>全部单词</span></div>
+      <div class="stat"><b id="st-wrong">0</b><span>错题本</span></div>
+      <div class="stat"><b id="st-done">0</b><span>累计答对</span></div>
+    </div>
+
+    <div class="card">
+      <h2>添加单词</h2>
+      <div class="seg" role="tablist">
+        <button id="seg-single" class="on" type="button">单个添加</button>
+        <button id="seg-batch" type="button">批量导入</button>
+      </div>
+      <div id="pane-single">
+        <label for="in-en">英文（单词或短语）</label>
+        <input type="text" id="in-en" placeholder="例如：apple / be good at" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <label for="in-zh">中文释义</label>
+        <input type="text" id="in-zh" placeholder="例如：苹果 / 擅长" autocomplete="off">
+        <div style="height:14px"></div>
+        <button class="btn" id="btn-add" type="button" style="width:100%">添加</button>
+      </div>
+      <div id="pane-batch" hidden>
+        <label for="in-batch">一行一个，英文和中文用逗号、空格或 Tab 分隔</label>
+        <textarea id="in-batch" placeholder="apple,苹果&#10;banana 香蕉&#10;be good at,擅长&#10;Monday,星期一"></textarea>
+        <p class="hint">短语建议用逗号分隔，如 <code>be good at,擅长</code>。重复的词会自动跳过。</p>
+        <button class="btn" id="btn-batch" type="button" style="width:100%">批量添加</button>
+      </div>
+      <div class="msg" id="add-msg"></div>
+    </div>
+
+    <div class="row" style="margin-bottom:12px">
+      <input type="text" id="search" placeholder="搜索英文或中文…" autocomplete="off">
+      <button class="btn ghost shrink" id="btn-clear-words" type="button">清空词库</button>
+    </div>
+    <div class="words" id="word-list"></div>
+    <div class="empty" id="words-empty" hidden>
+      <span class="big">📖</span>词库还是空的，在上面添加你的第一个单词吧。
+    </div>
+  </section>
+
+  <!-- ============ 练习 ============ -->
+  <section class="view" id="view-practice">
+    <h1>练习</h1>
+    <p class="lede" id="practice-lede">选一种方式开始，题目从你的词库里随机抽。</p>
+    <div id="practice-home">
+      <div class="modes">
+        <button class="mode" type="button" data-mode="scramble">
+          <span class="ico">🧩</span><b>打乱拼写</b>
+          <span>看中文，把打乱的字母点成正确的拼写。</span>
+        </button>
+        <button class="mode" type="button" data-mode="dictation">
+          <span class="ico">✍️</span><b>默写</b>
+          <span>看中文，自己把英文完整写出来。</span>
+        </button>
+        <button class="mode" type="button" data-mode="choice">
+          <span class="ico">🎯</span><b>选择题</b>
+          <span>看英文，从四个选项里选出中文意思。</span>
+        </button>
+      </div>
+      <p class="hint center" style="margin-top:16px" id="practice-tip"></p>
+    </div>
+    <div id="practice-run" hidden>
+      <div class="card">
+        <div class="qmeta"><span id="q-pos"></span><span id="q-score"></span></div>
+        <div class="progress"><i id="q-bar"></i></div>
+        <div id="q-body"></div>
+        <div class="feedback" id="q-feedback"></div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn ghost" id="btn-quit" type="button">结束练习</button>
+          <button class="btn" id="btn-next" type="button" hidden>下一题</button>
+        </div>
+      </div>
+    </div>
+    <div id="practice-done" hidden>
+      <div class="card center">
+        <span style="font-size:44px" id="done-emoji">🎉</span>
+        <h2 id="done-title" style="font-size:24px;margin-top:8px"></h2>
+        <p class="hint" id="done-detail"></p>
+        <div class="row" style="margin-top:16px">
+          <button class="btn ghost" id="btn-done-home" type="button">返回</button>
+          <button class="btn" id="btn-done-again" type="button">再来一轮</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 错题本 ============ -->
+  <section class="view" id="view-wrong">
+    <h1>错题本</h1>
+    <p class="lede">答错的词会自动收进来。连续答对 3 次，或手动移除，就会离开错题本。</p>
+    <div class="card" id="wrong-actions">
+      <h2>只练错题</h2>
+      <p class="hint">从错题本里出题，专攻没记牢的词。</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" type="button" data-wrong-mode="scramble">打乱拼写</button>
+        <button class="btn ghost" type="button" data-wrong-mode="dictation">默写</button>
+        <button class="btn ghost" type="button" data-wrong-mode="choice">选择题</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn plain shrink" id="btn-copy-wrong" type="button">复制错题列表</button>
+        <button class="btn danger shrink" id="btn-clear-wrong" type="button">清空错题本</button>
+      </div>
+    </div>
+    <div class="words" id="wrong-list"></div>
+    <div class="empty" id="wrong-empty" hidden>
+      <span class="big">🌿</span>错题本是空的，继续保持。
+    </div>
+  </section>
+
+  <!-- ============ 教程 ============ -->
+  <section class="view" id="view-guide">
+    <h1>教程</h1>
+    <p class="lede">三分钟上手，全部功能都在这一页说清。</p>
+
+    <div class="card">
+      <h2>1. 怎么打开使用</h2>
+      <p>这是一个单文件网页，不用安装、不用注册、不用联网。把 <code>index.html</code> 下载到手机、平板或电脑上，用浏览器打开就能用；也可以部署到任何静态托管（如 GitHub Pages）后用链接打开。</p>
+      <p class="hint">建议把页面添加到主屏幕，打开就像一个 App。</p>
+    </div>
+
+    <div class="card">
+      <h2>2. 怎么录入单词</h2>
+      <h3>单个添加</h3>
+      <p>在「词库」页填英文和中文，点「添加」。短语也可以，如 <code>be good at</code>。月份、星期、国家名等需要大写的词，按正确大小写填写即可，判题时不区分大小写，但会显示正确写法。</p>
+      <h3>批量导入</h3>
+      <p>切到「批量导入」，一行一个词，英文和中文之间用逗号、空格或 Tab 分隔：</p>
+      <pre>apple,苹果
+banana 香蕉
+be good at,擅长
+Monday,星期一</pre>
+      <p>重复的词会自动跳过。词库列表里可以搜索、修改、删除每个词。</p>
+    </div>
+
+    <div class="card">
+      <h2>3. 三种练习怎么玩</h2>
+      <ul>
+        <li><b>打乱拼写</b>：看中文释义，把下方打乱的字母按顺序点出来拼成单词。点错了用「退格」撤回，或「清空」重来，拼完点「检查」。</li>
+        <li><b>默写</b>：看中文，自己输入英文后点「检查」（或按回车）。想不起来可以点「提示」看首字母，或「看答案」——用了提示或看答案，这题按答错计。</li>
+        <li><b>选择题</b>：看英文，从四个中文选项里选一个。干扰项来自你词库里的其他词，所以词库至少要有 4 个带中文的词效果最好。</li>
+      </ul>
+      <p>每轮练习会把词库（或错题本）里的词随机打乱过一遍，结束时给出成绩。</p>
+    </div>
+
+    <div class="card">
+      <h2>4. 错题本</h2>
+      <p>任何练习里答错的词都会自动进入错题本，并记录累计错误次数。在「错题本」页可以只用错题出题专项练习；某个词连续答对 3 次后自动移出，也可以手动移除或整本清空。错题列表还能一键复制，方便粘贴到笔记里。</p>
+    </div>
+
+    <div class="card">
+      <h2>5. 数据存在哪</h2>
+      <p>所有单词和错题都存在你当前浏览器的 <code>localStorage</code> 里，只在这台设备上，不上传任何服务器。注意：</p>
+      <ul>
+        <li>换浏览器、换设备，数据不会自动跟过去；</li>
+        <li>清理浏览器缓存/网站数据可能会删掉词库；</li>
+        <li>重要词库请在「设置」里定期<b>导出备份</b>（JSON 文件），换设备时再导入。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>6. 对接自己的服务器（可选）</h2>
+      <p>本应用默认完全离线。如果你有自己的服务器，想做查词、翻译或多设备同步，可以在「设置」里填上服务器地址并开启对接。接口格式见设置页说明和仓库里的 README，不填就一直是纯本地，互不影响。</p>
+    </div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section class="view" id="view-settings">
+    <h1>设置</h1>
+    <p class="lede">数据备份，以及可选的自有服务器对接。</p>
+
+    <div class="card">
+      <h2>数据备份</h2>
+      <p class="hint">词库只存在本机浏览器里。导出一份 JSON 备份，换设备或清缓存后可导入恢复。</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" id="btn-export" type="button">导出备份</button>
+        <button class="btn ghost" id="btn-import" type="button">导入备份</button>
+        <input type="file" id="file-import" accept=".json,application/json" hidden>
+      </div>
+      <div class="msg" id="data-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>对接自己的服务器（可选）</h2>
+      <p class="hint">默认关闭，纯本地使用。开启后，添加单词时若中文留空，会向你的服务器查词补全；也可以手动把词库同步到服务器。服务器由你自己搭建和负责，本页面不连接任何第三方服务。</p>
+      <div class="switchrow">
+        <div><b>启用服务器对接</b><div class="hint">关闭时所有接口函数直接走本地，不发任何请求。</div></div>
+        <label class="switch"><input type="checkbox" id="set-use-server"><i></i></label>
+      </div>
+      <label for="set-api-base">服务器地址（apiBaseUrl）</label>
+      <input type="url" id="set-api-base" placeholder="https://your-server.example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="set-api-key">访问令牌（可选，apiKey）</label>
+      <input type="password" id="set-api-key" placeholder="留空则不发送 Authorization 头" autocomplete="off">
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost" id="btn-test-server" type="button">测试连接</button>
+        <button class="btn ghost" id="btn-sync" type="button">同步词库到服务器</button>
+      </div>
+      <div class="msg" id="server-msg"></div>
+
+      <h3>接口约定（给对接者）</h3>
+      <p class="hint">在代码顶部的 <code>CONFIG</code> 里也能预填默认值；设置页填的内容优先。所有请求为 JSON，带令牌时请求头为 <code>Authorization: Bearer &lt;apiKey&gt;</code>。你的服务器需要允许跨域（CORS），否则浏览器会拦截。</p>
+      <pre>健康检查   GET  {apiBaseUrl}/health
+  → 200 {"ok": true}
+
+查词       GET  {apiBaseUrl}/api/lookup?word=apple
+  → 200 {"word":"apple","translation":"苹果",
+         "phonetic":"/ˈæp.əl/","partOfSpeech":"n.",
+         "example":"I eat an apple."}
+  （translation 也可写成 zh；其余字段可选）
+
+翻译       POST {apiBaseUrl}/api/translate
+  请求 {"text":"hello","from":"en","to":"zh"}
+  → 200 {"translation":"你好"}
+
+同步词库   POST {apiBaseUrl}/api/sync
+  请求 {"words":[{"en":"apple","zh":"苹果",
+         "wrongTotal":1,"correct":5,"inWrong":false}]}
+  → 200 {"ok":true}
+  （可选返回 {"ok":true,"words":[...]}，
+    页面会用返回的词库覆盖本地）</pre>
+      <p class="hint">对应代码里的占位函数：<code>lookupWord()</code>、<code>translateText()</code>、<code>syncWords()</code>，想改路径或字段，改这几个函数即可。</p>
+    </div>
+
+    <div class="card">
+      <h2>关于这个版本</h2>
+      <p>英语单词背诵。背词核心：录入、打乱拼写、默写、选择题、错题本。无账号、无服务器、无联网，打开即用。</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-view="words" class="on"><span class="ico">📖</span>词库</button>
+  <button type="button" data-view="practice"><span class="ico">✏️</span>练习</button>
+  <button type="button" data-view="wrong"><span class="ico">📌</span>错题本</button>
+  <button type="button" data-view="guide"><span class="ico">🧭</span>教程</button>
+  <button type="button" data-view="settings"><span class="ico">⚙️</span>设置</button>
+</nav>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn ghost" id="modal-cancel" type="button">取消</button>
+      <button class="btn" id="modal-ok" type="button">确定</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   英语单词背诵
+   ---------------------------------------------------------------------
+   单文件、零依赖、离线可用。数据保存在浏览器 localStorage。
+
+   【服务器对接接口 · 预留说明】
+   本应用默认纯本地运行，不发任何网络请求。
+   如果你想对接自己的服务器（查词 / 翻译 / 同步），有两种方式：
+     1) 直接改下面的 CONFIG 默认值，把代码发给别人时即带默认服务器；
+     2) 在页面「设置」里填写服务器地址并开启开关（优先于 CONFIG）。
+   接口约定（请求/返回均为 JSON）：
+     健康检查 GET  {apiBaseUrl}/health
+                → {"ok": true}
+     查词     GET  {apiBaseUrl}/api/lookup?word=apple
+                → {"word":"apple","translation":"苹果",
+                   "phonetic":"/ˈæp.əl/","partOfSpeech":"n.",
+                   "example":"I eat an apple."}
+                   translation 也可命名为 zh，其余字段可选。
+     翻译     POST {apiBaseUrl}/api/translate
+                请求 {"text":"hello","from":"en","to":"zh"}
+                → {"translation":"你好"}
+     同步     POST {apiBaseUrl}/api/sync
+                请求 {"words":[{"en":"apple","zh":"苹果",
+                       "wrongTotal":1,"correct":5,"inWrong":false}]}
+                → {"ok":true}
+                  可选返回 {"ok":true,"words":[...]} 覆盖本地词库。
+   若配置了 apiKey，请求头会带 Authorization: Bearer <apiKey>。
+   服务器需开启 CORS（Access-Control-Allow-Origin），否则浏览器拦截。
+   想改路径/字段，改下面 lookupWord / translateText / syncWords 即可。
+   ===================================================================== */
+const CONFIG = {
+  apiBaseUrl: "",        // 例如 "https://your-server.example.com"，留空 = 纯本地
+  apiKey: "",            // 可选访问令牌，留空则不发送
+  useServer: false,      // 默认关闭；true 时才调用下面的接口函数
+  storageKey: "vocab_local_v1"
+};
+
+/* ---------------- 数据层（localStorage） ---------------- */
+const SEED = [
+  ["apple","苹果"],["banana","香蕉"],["school","学校"],["teacher","老师"],
+  ["friend","朋友"],["morning","早上"],["happy","开心的"],["water","水"],
+  ["Monday","星期一"],["January","一月"],["be good at","擅长"],["because","因为"]
+];
+let DB = loadDB();
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(CONFIG.storageKey);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && Array.isArray(d.words)) return normalizeDB(d);
+    }
+  }catch(e){ /* 存储不可用时退化为内存模式 */ }
+  const fresh = { seeded:true, words:[], settings:{apiBaseUrl:"",apiKey:"",useServer:false} };
+  fresh.words = SEED.map(function(pair){ return newWord(pair[0], pair[1]); });
+  return fresh;
+}
+function normalizeDB(d){
+  d.settings = d.settings || {apiBaseUrl:"",apiKey:"",useServer:false};
+  d.words = d.words.filter(function(w){ return w && w.en; }).map(function(w){
+    return {
+      id: w.id || uid(), en: String(w.en), zh: String(w.zh || ""),
+      wrongTotal: w.wrongTotal|0, correct: w.correct|0,
+      streak: w.streak|0, inWrong: !!w.inWrong, created: w.created || Date.now()
+    };
+  });
+  return d;
+}
+function saveDB(){
+  try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(DB)); }catch(e){}
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function newWord(en, zh){
+  return { id:uid(), en:en, zh:zh||"", wrongTotal:0, correct:0, streak:0, inWrong:false, created:Date.now() };
+}
+function findWord(en){
+  const key = en.trim().toLowerCase();
+  return DB.words.find(function(w){ return w.en.trim().toLowerCase() === key; });
+}
+function wordById(id){ return DB.words.find(function(w){ return w.id === id; }); }
+
+/* ---------------- 服务器接口（占位实现，默认关闭） ---------------- */
+function serverSettings(){
+  return {
+    apiBaseUrl: (DB.settings.apiBaseUrl || CONFIG.apiBaseUrl || "").replace(/\/+$/,""),
+    apiKey: DB.settings.apiKey || CONFIG.apiKey || "",
+    useServer: !!(DB.settings.useServer || CONFIG.useServer)
+  };
+}
+function serverEnabled(){
+  const s = serverSettings();
+  return s.useServer && !!s.apiBaseUrl;
+}
+/* 通用请求：未启用服务器时直接返回 null，调用方走本地逻辑。 */
+function apiFetch(path, options){
+  if(!serverEnabled()) return Promise.resolve(null);
+  const s = serverSettings();
+  const opts = options || {};
+  opts.headers = Object.assign({ "Content-Type":"application/json" }, opts.headers || {});
+  if(s.apiKey) opts.headers["Authorization"] = "Bearer " + s.apiKey;
+  const ctrl = ("AbortController" in window) ? new AbortController() : null;
+  if(ctrl){
+    opts.signal = ctrl.signal;
+    setTimeout(function(){ ctrl.abort(); }, 8000);
+  }
+  return fetch(s.apiBaseUrl + path, opts).then(function(res){
+    if(!res.ok) throw new Error("服务器返回 " + res.status);
+    return res.json();
+  });
+}
+/* 查词：GET /api/lookup?word=xxx → {word, translation|zh, phonetic, partOfSpeech, example} */
+function lookupWord(en){
+  return apiFetch("/api/lookup?word=" + encodeURIComponent(en));
+}
+/* 翻译：POST /api/translate {text, from, to} → {translation} */
+function translateText(text, from, to){
+  return apiFetch("/api/translate", {
+    method:"POST",
+    body: JSON.stringify({ text:text, from:from||"en", to:to||"zh" })
+  });
+}
+/* 同步：POST /api/sync {words:[...]} → {ok:true} 或 {ok:true, words:[...]} */
+function syncWords(){
+  return apiFetch("/api/sync", {
+    method:"POST",
+    body: JSON.stringify({ words: DB.words })
+  });
+}
+/* 健康检查：GET /health → {ok:true} */
+function pingServer(){
+  return apiFetch("/health");
+}
+
+/* ---------------- 通用 UI ---------------- */
+const $ = function(id){ return document.getElementById(id); };
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+let toastTimer = null;
+function toast(text){
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function showMsg(id, text, kind){
+  const m = $(id);
+  m.textContent = text;
+  m.className = "msg " + (kind || "info");
+}
+let modalOkHandler = null;
+function openModal(title, bodyHTML, okText, onOk){
+  $("modal-title").textContent = title;
+  $("modal-body").innerHTML = bodyHTML;
+  $("modal-ok").textContent = okText || "确定";
+  modalOkHandler = onOk;
+  $("modal").classList.add("on");
+}
+function closeModal(){ $("modal").classList.remove("on"); modalOkHandler = null; }
+$("modal-cancel").addEventListener("click", closeModal);
+$("modal").addEventListener("click", function(e){ if(e.target === this) closeModal(); });
+$("modal-ok").addEventListener("click", function(){
+  const fn = modalOkHandler;
+  closeModal();
+  if(fn) fn();
+});
+
+/* ---------------- 视图切换 ---------------- */
+function switchView(name){
+  document.querySelectorAll(".view").forEach(function(v){
+    v.classList.toggle("on", v.id === "view-" + name);
+  });
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.view === name);
+  });
+  window.scrollTo({ top:0 });
+}
+$("tabs").addEventListener("click", function(e){
+  const btn = e.target.closest("button[data-view]");
+  if(btn) switchView(btn.dataset.view);
+});
+
+/* ---------------- 词库渲染 ---------------- */
+function renderStats(){
+  $("st-total").textContent = DB.words.length;
+  $("st-wrong").textContent = DB.words.filter(function(w){ return w.inWrong; }).length;
+  $("st-done").textContent = DB.words.reduce(function(n,w){ return n + w.correct; }, 0);
+}
+function wordRowHTML(w, inWrongView){
+  let badge = "";
+  if(w.inWrong) badge = '<span class="badge wrong">错 ' + w.wrongTotal + ' 次</span>';
+  else if(w.correct >= 3) badge = '<span class="badge master">已熟练</span>';
+  const actions = inWrongView
+    ? '<button class="btn ghost small" data-act="remove-wrong" data-id="' + w.id + '">移出</button>'
+    : '<button class="iconbtn" data-act="edit" data-id="' + w.id + '" aria-label="修改">✎</button>' +
+      '<button class="iconbtn" data-act="del" data-id="' + w.id + '" aria-label="删除">✕</button>';
+  return '<div class="word"><div class="main">' +
+    '<div class="en">' + esc(w.en) + badge + '</div>' +
+    '<div class="zh">' + (w.zh ? esc(w.zh) : "（未填中文）") +
+      (w.correct ? " · 答对 " + w.correct + " 次" : "") + '</div>' +
+    '</div>' + actions + '</div>';
+}
+function renderWords(){
+  renderStats();
+  const q = $("search").value.trim().toLowerCase();
+  const list = DB.words.filter(function(w){
+    return !q || w.en.toLowerCase().includes(q) || w.zh.includes(q);
+  });
+  $("word-list").innerHTML = list.map(function(w){ return wordRowHTML(w,false); }).join("");
+  $("words-empty").hidden = DB.words.length > 0;
+  if(DB.words.length > 0 && list.length === 0){
+    $("word-list").innerHTML = '<div class="empty">没有找到匹配的词。</div>';
+  }
+  const wrong = DB.words.filter(function(w){ return w.inWrong; })
+    .sort(function(a,b){ return b.wrongTotal - a.wrongTotal; });
+  $("wrong-list").innerHTML = wrong.map(function(w){ return wordRowHTML(w,true); }).join("");
+  $("wrong-empty").hidden = wrong.length > 0;
+  $("wrong-actions").style.display = wrong.length ? "" : "none";
+  const withZh = DB.words.filter(function(w){ return w.zh; }).length;
+  $("practice-tip").textContent = DB.words.length
+    ? "词库共 " + DB.words.length + " 个词，其中 " + withZh + " 个带中文释义，可用于全部练习。"
+    : "词库是空的，先去「词库」页添加单词。";
+}
+$("search").addEventListener("input", renderWords);
+document.addEventListener("click", function(e){
+  const btn = e.target.closest("[data-act]");
+  if(!btn) return;
+  const w = wordById(btn.dataset.id);
+  if(!w) return;
+  if(btn.dataset.act === "del"){
+    openModal("删除单词", "<p>确定删除 <b>" + esc(w.en) + "</b> 吗？</p>", "删除", function(){
+      DB.words = DB.words.filter(function(x){ return x.id !== w.id; });
+      saveDB(); renderWords(); toast("已删除 " + w.en);
+    });
+  }else if(btn.dataset.act === "edit"){
+    openModal("修改单词",
+      '<label for="edit-en">英文</label><input type="text" id="edit-en" value="' + esc(w.en) + '">' +
+      '<label for="edit-zh">中文释义</label><input type="text" id="edit-zh" value="' + esc(w.zh) + '">',
+      "保存", function(){
+        const en = $("edit-en").value.trim();
+        const zh = $("edit-zh").value.trim();
+        if(!en){ toast("英文不能为空"); return; }
+        const dup = findWord(en);
+        if(dup && dup.id !== w.id){ toast("词库里已有 " + en); return; }
+        w.en = en; w.zh = zh;
+        saveDB(); renderWords(); toast("已保存");
+      });
+  }else if(btn.dataset.act === "remove-wrong"){
+    w.inWrong = false; w.streak = 0;
+    saveDB(); renderWords(); toast(w.en + " 已移出错题本");
+  }
+});
+
+/* ---------------- 录入 ---------------- */
+$("seg-single").addEventListener("click", function(){ setAddPane(true); });
+$("seg-batch").addEventListener("click", function(){ setAddPane(false); });
+function setAddPane(single){
+  $("seg-single").classList.toggle("on", single);
+  $("seg-batch").classList.toggle("on", !single);
+  $("pane-single").hidden = !single;
+  $("pane-batch").hidden = single;
+}
+function addWord(en, zh){
+  en = en.trim(); zh = (zh || "").trim();
+  if(!en) return "empty";
+  if(findWord(en)) return "dup";
+  DB.words.unshift(newWord(en, zh));
+  return "ok";
+}
+$("btn-add").addEventListener("click", function(){
+  const en = $("in-en").value.trim();
+  let zh = $("in-zh").value.trim();
+  if(!en){ showMsg("add-msg", "请先填英文。", "err"); return; }
+  if(findWord(en)){ showMsg("add-msg", "词库里已经有「" + en + "」了。", "err"); return; }
+  const finish = function(finalZh, note){
+    addWord(en, finalZh);
+    saveDB(); renderWords();
+    $("in-en").value = ""; $("in-zh").value = ""; $("in-en").focus();
+    showMsg("add-msg", "已添加 " + en + (finalZh ? "（" + finalZh + "）" : "") + (note || ""), "ok");
+  };
+  /* 中文留空且启用了自有服务器时，尝试查词补全；本地模式直接存。 */
+  if(!zh && serverEnabled()){
+    showMsg("add-msg", "正在向你的服务器查词…", "info");
+    lookupWord(en).then(function(r){
+      const got = r && (r.translation || r.zh);
+      finish(got || "", got ? "，释义来自你的服务器" : "，服务器未返回释义，可稍后修改补上");
+    }).catch(function(){
+      finish("", "，查词失败，可稍后修改补上中文");
+    });
+  }else{
+    finish(zh, zh ? "" : "。未填中文，练习时将跳过这个词，可稍后修改补上");
+  }
+});
+$("in-zh").addEventListener("keydown", function(e){ if(e.key === "Enter") $("btn-add").click(); });
+$("in-en").addEventListener("keydown", function(e){ if(e.key === "Enter") $("in-zh").focus(); });
+
+/* 解析批量行：支持 逗号 / Tab / 竖线 分隔，或「英文 中文」空格分隔 */
+function parseLine(line){
+  line = line.trim();
+  if(!line) return null;
+  const sep = line.match(/^(.+?)\s*[,，\t|]\s*(.*)$/);
+  if(sep) return { en: sep[1].trim(), zh: sep[2].trim() };
+  const m = line.match(/^(.+?)\s+([\u4e00-\u9fff].*)$/);
+  if(m) return { en: m[1].trim(), zh: m[2].trim() };
+  return { en: line, zh: "" };
+}
+$("btn-batch").addEventListener("click", function(){
+  const lines = $("in-batch").value.split(/\r?\n/);
+  let ok = 0, dup = 0, blank = 0;
+  lines.forEach(function(line){
+    const p = parseLine(line);
+    if(!p){ blank++; return; }
+    const r = addWord(p.en, p.zh);
+    if(r === "ok") ok++; else if(r === "dup") dup++;
+  });
+  if(ok + dup === 0){ showMsg("add-msg", "没有可添加的内容，请按一行一个填写。", "err"); return; }
+  saveDB(); renderWords();
+  $("in-batch").value = "";
+  showMsg("add-msg", "批量添加完成：新增 " + ok + " 个" + (dup ? "，跳过重复 " + dup + " 个" : "") + "。", "ok");
+});
+$("btn-clear-words").addEventListener("click", function(){
+  if(!DB.words.length){ toast("词库已经是空的"); return; }
+  openModal("清空词库", "<p>确定删除全部 " + DB.words.length + " 个单词和错题记录吗？此操作不可恢复，建议先在设置里导出备份。</p>", "全部删除", function(){
+    DB.words = [];
+    saveDB(); renderWords(); toast("词库已清空");
+  });
+});
+
+/* ---------------- 练习引擎 ---------------- */
+const MODE_NAME = { scramble:"打乱拼写", dictation:"默写", choice:"选择题" };
+let session = null;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function eligible(mode, source){
+  return DB.words.filter(function(w){
+    if(source === "wrong" && !w.inWrong) return false;
+    if(!w.zh) return false;
+    if(mode === "scramble" && !/[A-Za-z]/.test(w.en)) return false;
+    return true;
+  });
+}
+function startPractice(mode, source){
+  const pool = eligible(mode, source || "all");
+  if(pool.length === 0){
+    toast(source === "wrong" ? "错题本里没有可练的词" : "先添加带中文释义的单词再练习");
+    return;
+  }
+  if(mode === "choice" && DB.words.filter(function(w){ return w.zh; }).length < 2){
+    toast("选择题至少需要 2 个带中文的词");
+    return;
+  }
+  session = {
+    mode: mode, source: source || "all",
+    queue: shuffle(pool).map(function(w){ return w.id; }),
+    idx: 0, right: 0, answered: 0,
+    locked: false, hinted: false, tiles: [], picked: []
+  };
+  switchView("practice");
+  $("practice-home").hidden = true;
+  $("practice-done").hidden = true;
+  $("practice-run").hidden = false;
+  renderQuestion();
+}
+function currentWord(){
+  return session ? wordById(session.queue[session.idx]) : null;
+}
+function markResult(w, ok){
+  session.answered++;
+  if(ok){
+    session.right++;
+    w.correct++; w.streak++;
+    if(w.inWrong && w.streak >= 3){
+      w.inWrong = false;
+      toast(w.en + " 连续答对 3 次，已移出错题本");
+    }
+  }else{
+    w.wrongTotal++; w.streak = 0; w.inWrong = true;
+  }
+  saveDB(); renderWords();
+}
+function renderQuestion(){
+  const w = currentWord();
+  if(!w){ finishPractice(); return; }
+  session.locked = false; session.hinted = false; session.picked = [];
+  $("q-pos").textContent = MODE_NAME[session.mode] +
+    (session.source === "wrong" ? " · 错题专项" : "") +
+    "　第 " + (session.idx + 1) + " / " + session.queue.length + " 题";
+  $("q-score").textContent = "答对 " + session.right + " / " + session.answered;
+  $("q-bar").style.width = (session.idx / session.queue.length * 100) + "%";
+  $("q-feedback").className = "feedback";
+  $("q-feedback").innerHTML = "";
+  $("btn-next").hidden = true;
+  $("btn-next").textContent = session.idx === session.queue.length - 1 ? "看成绩" : "下一题";
+
+  if(session.mode === "scramble") renderScramble(w);
+  else if(session.mode === "dictation") renderDictation(w);
+  else renderChoice(w);
+}
+function showFeedback(ok, w, extra){
+  const f = $("q-feedback");
+  f.className = "feedback " + (ok ? "ok" : "bad");
+  f.innerHTML = (ok ? "✅ 答对了！" : "❌ 答错了，已加入错题本。") +
+    "<br><b>" + esc(w.en) + "</b>　" + esc(w.zh) + (extra || "");
+  $("btn-next").hidden = false;
+  $("q-score").textContent = "答对 " + session.right + " / " + session.answered;
+  $("btn-next").focus();
+}
+function finishPractice(){
+  $("practice-run").hidden = true;
+  $("practice-done").hidden = false;
+  const total = session.queue.length;
+  const pct = total ? Math.round(session.right / total * 100) : 0;
+  $("done-emoji").textContent = pct >= 90 ? "🏆" : pct >= 60 ? "🎉" : "💪";
+  $("done-title").textContent = MODE_NAME[session.mode] + "完成：" + session.right + " / " + total + "（" + pct + "%）";
+  const wrongNow = DB.words.filter(function(w){ return w.inWrong; }).length;
+  $("done-detail").textContent = wrongNow
+    ? "错题本里现在有 " + wrongNow + " 个词，去错题本专项练一练吧。"
+    : "错题本是空的，全部记牢了。";
+}
+function quitPractice(){
+  session = null;
+  $("practice-run").hidden = true;
+  $("practice-done").hidden = true;
+  $("practice-home").hidden = false;
+  renderWords();
+}
+$("btn-quit").addEventListener("click", quitPractice);
+$("btn-done-home").addEventListener("click", quitPractice);
+$("btn-done-again").addEventListener("click", function(){
+  if(session) startPractice(session.mode, session.source);
+});
+$("btn-next").addEventListener("click", function(){
+  if(!session) return;
+  session.idx++;
+  if(session.idx >= session.queue.length) finishPractice();
+  else renderQuestion();
+});
+document.querySelectorAll("[data-mode]").forEach(function(b){
+  b.addEventListener("click", function(){ startPractice(b.dataset.mode, "all"); });
+});
+document.querySelectorAll("[data-wrong-mode]").forEach(function(b){
+  b.addEventListener("click", function(){ startPractice(b.dataset.wrongMode, "wrong"); });
+});
+
+/* ---- 打乱拼写 ---- */
+function lettersOf(en){ return en.replace(/[^A-Za-z]/g, ""); }
+function renderScramble(w){
+  const groups = w.en.split(/\s+/).map(function(g){ return g.replace(/[^A-Za-z]/g, ""); })
+    .filter(function(g){ return g.length; });
+  let letters = lettersOf(w.en).split("");
+  let shuffled = shuffle(letters);
+  let guard = 0;
+  while(letters.length > 1 && shuffled.join("").toLowerCase() === letters.join("").toLowerCase() && guard++ < 12){
+    shuffled = shuffle(letters);
+  }
+  session.tiles = shuffled.map(function(ch, i){ return { ch: ch, id: i }; });
+  session.groups = groups;
+  $("q-body").innerHTML =
+    '<div class="prompt"><div class="kind">把字母拼成这个词</div>' +
+    '<div class="big">' + esc(w.zh) + '</div>' +
+    '<div class="hint">共 ' + letters.length + ' 个字母' +
+      (groups.length > 1 ? "，" + groups.length + " 个词" : "") + '</div></div>' +
+    '<div class="slots" id="slots"></div>' +
+    '<div class="tiles" id="tiles">' +
+      session.tiles.map(function(t){
+        return '<button type="button" class="tile" data-tile="' + t.id + '">' + esc(t.ch) + '</button>';
+      }).join("") +
+    '</div>' +
+    '<div class="row"><button class="btn ghost" id="btn-undo" type="button">退格</button>' +
+    '<button class="btn ghost" id="btn-clear-pick" type="button">清空</button>' +
+    '<button class="btn" id="btn-check-scramble" type="button">检查</button></div>';
+  drawSlots();
+  $("tiles").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-tile]");
+    if(!btn || session.locked) return;
+    const tile = session.tiles[Number(btn.dataset.tile)];
+    if(session.picked.includes(tile.id)) return;
+    if(session.picked.length >= lettersOf(w.en).length) return;
+    session.picked.push(tile.id);
+    btn.classList.add("used");
+    drawSlots();
+  });
+  $("btn-undo").addEventListener("click", function(){
+    if(session.locked || !session.picked.length) return;
+    const id = session.picked.pop();
+    const btn = document.querySelector('[data-tile="' + id + '"]');
+    if(btn) btn.classList.remove("used");
+    drawSlots();
+  });
+  $("btn-clear-pick").addEventListener("click", function(){
+    if(session.locked) return;
+    session.picked = [];
+    document.querySelectorAll(".tile.used").forEach(function(t){ t.classList.remove("used"); });
+    drawSlots();
+  });
+  $("btn-check-scramble").addEventListener("click", function(){
+    if(session.locked) return;
+    const target = lettersOf(w.en);
+    if(session.picked.length < target.length){ toast("还没拼完"); return; }
+    const answer = session.picked.map(function(id){ return session.tiles[id].ch; }).join("");
+    const ok = answer.toLowerCase() === target.toLowerCase();
+    session.locked = true;
+    markResult(w, ok);
+    showFeedback(ok, w, ok ? "" : "<br>你拼的是：" + esc(answer));
+  });
+}
+function drawSlots(){
+  const pickedChars = session.picked.map(function(id){ return session.tiles[id].ch; });
+  let pos = 0;
+  $("slots").innerHTML = session.groups.map(function(g){
+    let html = '<div class="slotgroup">';
+    for(let i = 0; i < g.length; i++){
+      const ch = pickedChars[pos++];
+      html += '<div class="slot' + (ch ? " filled" : "") + '">' + (ch ? esc(ch) : "") + '</div>';
+    }
+    return html + '</div>';
+  }).join("");
+}
+
+/* ---- 默写 ---- */
+function normalizeAnswer(s){
+  return s.trim().toLowerCase().replace(/\s+/g, " ").replace(/[。.]$/, "");
+}
+function renderDictation(w){
+  $("q-body").innerHTML =
+    '<div class="prompt"><div class="kind">写出这个词的英文</div>' +
+    '<div class="big">' + esc(w.zh) + '</div>' +
+    '<div class="hint" id="dict-hint"></div></div>' +
+    '<input type="text" id="dict-input" class="dictinput" placeholder="在这里输入英文" ' +
+      'autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<div class="row" style="margin-top:14px">' +
+    '<button class="btn ghost" id="btn-hint" type="button">提示</button>' +
+    '<button class="btn ghost" id="btn-reveal" type="button">看答案</button>' +
+    '<button class="btn" id="btn-check-dict" type="button">检查</button></div>';
+  const input = $("dict-input");
+  input.focus();
+  $("btn-hint").addEventListener("click", function(){
+    if(session.locked) return;
+    session.hinted = true;
+    const first = w.en.trim().charAt(0);
+    $("dict-hint").textContent = "首字母是 " + first + "，共 " + w.en.trim().length + " 个字符（用了提示按答错计）";
+    input.focus();
+  });
+  $("btn-reveal").addEventListener("click", function(){
+    if(session.locked) return;
+    session.locked = true;
+    markResult(w, false);
+    showFeedback(false, w);
+  });
+  const check = function(){
+    if(session.locked) return;
+    const val = input.value;
+    if(!val.trim()){ toast("先写下你的答案"); return; }
+    const ok = normalizeAnswer(val) === normalizeAnswer(w.en) && !session.hinted;
+    session.locked = true;
+    input.disabled = true;
+    markResult(w, ok);
+    showFeedback(ok, w,
+      session.hinted && normalizeAnswer(val) === normalizeAnswer(w.en)
+        ? "<br>拼写是对的，但用了提示，这题按答错计。"
+        : (ok ? "" : "<br>你写的是：" + esc(val.trim())));
+  };
+  $("btn-check-dict").addEventListener("click", check);
+  input.addEventListener("keydown", function(e){ if(e.key === "Enter") check(); });
+}
+
+/* ---- 选择题 ---- */
+function renderChoice(w){
+  const others = shuffle(DB.words.filter(function(x){ return x.zh && x.zh !== w.zh; }));
+  const seen = new Set([w.zh]);
+  const distractors = [];
+  for(const o of others){
+    if(distractors.length >= 3) break;
+    if(!seen.has(o.zh)){ seen.add(o.zh); distractors.push(o.zh); }
+  }
+  const options = shuffle([w.zh].concat(distractors));
+  $("q-body").innerHTML =
+    '<div class="prompt"><div class="kind">这个词是什么意思</div>' +
+    '<div class="big">' + esc(w.en) + '</div></div>' +
+    '<div class="options" id="options">' +
+      options.map(function(opt, i){
+        return '<button type="button" class="option" data-opt="' + i + '">' +
+          "ABCD"[i] + ".　" + esc(opt) + '</button>';
+      }).join("") +
+    '</div>';
+  $("options").addEventListener("click", function(e){
+    const btn = e.target.closest("[data-opt]");
+    if(!btn || session.locked) return;
+    session.locked = true;
+    const picked = options[Number(btn.dataset.opt)];
+    const ok = picked === w.zh;
+    document.querySelectorAll(".option").forEach(function(el, i){
+      el.disabled = true;
+      if(options[i] === w.zh) el.classList.add("right");
+      else if(el === btn) el.classList.add("wrongpick");
+    });
+    markResult(w, ok);
+    showFeedback(ok, w);
+  });
+}
+
+/* ---------------- 错题本操作 ---------------- */
+$("btn-clear-wrong").addEventListener("click", function(){
+  openModal("清空错题本", "<p>确定把所有词移出错题本吗？单词本身不会被删除。</p>", "清空", function(){
+    DB.words.forEach(function(w){ w.inWrong = false; w.streak = 0; });
+    saveDB(); renderWords(); toast("错题本已清空");
+  });
+});
+$("btn-copy-wrong").addEventListener("click", function(){
+  const wrong = DB.words.filter(function(w){ return w.inWrong; });
+  if(!wrong.length){ toast("错题本是空的"); return; }
+  const text = wrong.map(function(w){ return w.en + "," + w.zh; }).join("\n");
+  const done = function(){ toast("已复制 " + wrong.length + " 个错题"); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+  }else{ fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+
+/* ---------------- 设置：备份与服务器 ---------------- */
+$("btn-export").addEventListener("click", function(){
+  const blob = new Blob([JSON.stringify({ app:"vocab-local", version:1, words:DB.words }, null, 2)],
+    { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "单词备份-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  showMsg("data-msg", "备份已导出，共 " + DB.words.length + " 个词。", "ok");
+});
+$("btn-import").addEventListener("click", function(){ $("file-import").click(); });
+$("file-import").addEventListener("change", function(){
+  const file = this.files && this.files[0];
+  this.value = "";
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try{
+      const data = JSON.parse(String(reader.result));
+      const incoming = Array.isArray(data) ? data : data.words;
+      if(!Array.isArray(incoming)) throw new Error("格式不对");
+      let ok = 0, dup = 0;
+      incoming.forEach(function(item){
+        if(!item || !item.en) return;
+        if(findWord(String(item.en))){ dup++; return; }
+        const w = newWord(String(item.en), String(item.zh || ""));
+        w.wrongTotal = item.wrongTotal|0;
+        w.correct = item.correct|0;
+        w.inWrong = !!item.inWrong;
+        DB.words.push(w);
+        ok++;
+      });
+      saveDB(); renderWords();
+      showMsg("data-msg", "导入完成：新增 " + ok + " 个" + (dup ? "，跳过重复 " + dup + " 个" : "") + "。", "ok");
+    }catch(e){
+      showMsg("data-msg", "导入失败：这不是有效的备份文件。", "err");
+    }
+  };
+  reader.readAsText(file);
+});
+
+function syncSettingsUI(){
+  $("set-use-server").checked = !!DB.settings.useServer;
+  $("set-api-base").value = DB.settings.apiBaseUrl || "";
+  $("set-api-key").value = DB.settings.apiKey || "";
+}
+function readSettingsUI(){
+  DB.settings.useServer = $("set-use-server").checked;
+  DB.settings.apiBaseUrl = $("set-api-base").value.trim().replace(/\/+$/,"");
+  DB.settings.apiKey = $("set-api-key").value.trim();
+  saveDB();
+}
+["set-use-server","set-api-base","set-api-key"].forEach(function(id){
+  $(id).addEventListener("change", readSettingsUI);
+});
+$("btn-test-server").addEventListener("click", function(){
+  readSettingsUI();
+  if(!DB.settings.apiBaseUrl){ showMsg("server-msg", "请先填写服务器地址。", "err"); return; }
+  if(!DB.settings.useServer){ showMsg("server-msg", "请先打开「启用服务器对接」开关。", "err"); return; }
+  showMsg("server-msg", "正在连接 " + DB.settings.apiBaseUrl + " …", "info");
+  pingServer().then(function(r){
+    if(r && r.ok) showMsg("server-msg", "连接成功，服务器正常。", "ok");
+    else showMsg("server-msg", "已连通，但 /health 没有返回 {\"ok\":true}，请检查接口实现。", "err");
+  }).catch(function(err){
+    showMsg("server-msg", "连接失败：" + err.message + "。请确认地址正确、服务器在线且允许跨域（CORS）。", "err");
+  });
+});
+$("btn-sync").addEventListener("click", function(){
+  readSettingsUI();
+  if(!serverEnabled()){ showMsg("server-msg", "请先填写服务器地址并打开对接开关。", "err"); return; }
+  showMsg("server-msg", "正在同步 " + DB.words.length + " 个词…", "info");
+  syncWords().then(function(r){
+    if(r && Array.isArray(r.words)){
+      DB.words = normalizeDB({ words:r.words }).words;
+      saveDB(); renderWords();
+      showMsg("server-msg", "同步完成，已用服务器返回的词库更新本地（" + DB.words.length + " 个词）。", "ok");
+    }else if(r && r.ok){
+      showMsg("server-msg", "同步完成，词库已上传到你的服务器。", "ok");
+    }else{
+      showMsg("server-msg", "服务器已响应，但没有返回 {\"ok\":true}，请检查 /api/sync 实现。", "err");
+    }
+  }).catch(function(err){
+    showMsg("server-msg", "同步失败：" + err.message + "。本地数据未受影响。", "err");
+  });
+});
+
+/* ---------------- 启动 ---------------- */
+saveDB();
+syncSettingsUI();
+renderWords();
+</script>
+</body>
+</html>
